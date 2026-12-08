@@ -221,3 +221,16 @@ export interface AuditLogItem {
   details: string;
   createdAt: string;
 }
+
+export interface StockItem {
+  id: string;
+  sku: string;
+  name: string;
+  category: ItemCategory;
+  currentStock: number;
+  minStock: number;
+  unit: string;
+  warehouseLocation: string;
+  lastUpdated: string;
+}
+

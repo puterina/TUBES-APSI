@@ -17,6 +17,9 @@ import {
   Users,
   Eye,
   Filter,
+  Boxes,
+  RefreshCw,
+  Minus,
 } from "lucide-react";
 import {
   BarChart,
@@ -36,7 +39,7 @@ import {
 import { formatRupiah, formatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
-import { MOCK_ORDERS, MOCK_INVOICES } from "@/lib/mock-data";
+import { MOCK_ORDERS, MOCK_INVOICES, MOCK_STOCK_ITEMS } from "@/lib/mock-data";
 
 const MONTHLY_REVENUE_DATA = [
   { month: "Mei", omzet: 140000000, margin: 38000000 },
@@ -64,6 +67,27 @@ const TOP_CLIENTS_DATA = [
 export default function DashboardPage() {
   const { activeRole, currentUser } = useAuth();
   const [filterPeriod, setFilterPeriod] = useState("Q4 2026");
+  const [stockItems, setStockItems] = useState(MOCK_STOCK_ITEMS);
+  const [stockFilter, setStockFilter] = useState<string>("ALL");
+
+  const handleAdjustStock = (id: string, delta: number) => {
+    setStockItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              currentStock: Math.max(0, item.currentStock + delta),
+              lastUpdated: "Baru saja",
+            }
+          : item
+      )
+    );
+  };
+
+  const filteredStock =
+    stockFilter === "ALL"
+      ? stockItems
+      : stockItems.filter((item) => item.category === stockFilter);
 
   // Summary computations
   const totalOmzet = 340000000;
@@ -395,6 +419,144 @@ export default function DashboardPage() {
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Real-Time Stock & Inventory Gudang */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Boxes size={18} className="text-brand-600" />
+              Real-Time Stock & Ketersediaan Bahan
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
+                Live Sync
+              </span>
+            </h2>
+            <p className="text-xs text-slate-500">
+              Pantau stok bahan baku merchandise (Tumbler, Kaos, ATK, Giftbox) secara langsung untuk kebutuhan produksi & sourcing.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto">
+            {["ALL", "TUMBLER", "T_SHIRT", "ATK", "GIFTBOX"].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setStockFilter(cat)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
+                  stockFilter === cat
+                    ? "bg-brand-600 text-white"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                }`}
+              >
+                {cat === "ALL" ? "Semua" : cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs md:text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                <th className="py-3 px-3">SKU & Nama Barang</th>
+                <th className="py-3 px-3">Lokasi Rak</th>
+                <th className="py-3 px-3">Stok Tersedia</th>
+                <th className="py-3 px-3">Status Stok</th>
+                <th className="py-3 px-3">Update Terakhir</th>
+                <th className="py-3 px-3 text-right">Simulasi Mutasi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              {filteredStock.map((item) => {
+                const isCritical = item.currentStock < item.minStock * 0.5;
+                const isLow = !isCritical && item.currentStock < item.minStock;
+                const ratio = Math.min(100, Math.round((item.currentStock / (item.minStock * 2)) * 100));
+
+                return (
+                  <tr
+                    key={item.id}
+                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                  >
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-slate-900 dark:text-white">
+                        {item.name}
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-400">
+                        {item.sku} • {item.category}
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">
+                      {item.warehouseLocation}
+                    </td>
+                    <td className="py-3 px-3 min-w-[140px]">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white mb-1">
+                        <span>
+                          {item.currentStock.toLocaleString("id-ID")} {item.unit}
+                        </span>
+                        <span className="text-[10px] font-normal text-slate-400">
+                          Min: {item.minStock}
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            isCritical
+                              ? "bg-rose-500"
+                              : isLow
+                              ? "bg-amber-500"
+                              : "bg-emerald-500"
+                          }`}
+                          style={{ width: `${ratio}%` }}
+                        />
+                      </div>
+                    </td>
+                    <td className="py-3 px-3">
+                      {isCritical ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-400">
+                          <AlertTriangle size={12} />
+                          Kritis (Restock)
+                        </span>
+                      ) : isLow ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-400">
+                          <Clock size={12} />
+                          Menipis
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400">
+                          <CheckCircle2 size={12} />
+                          Stok Aman
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-xs text-slate-500">
+                      {item.lastUpdated}
+                    </td>
+                    <td className="py-3 px-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          onClick={() => handleAdjustStock(item.id, -50)}
+                          title="Kurangi 50 unit (dipakai produksi)"
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 transition-colors"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <button
+                          onClick={() => handleAdjustStock(item.id, 100)}
+                          title="Tambah 100 unit (restock masuk)"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 transition-colors"
+                        >
+                          <Plus size={12} />
+                          100
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

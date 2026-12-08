@@ -9,6 +9,7 @@ import {
   Vendor,
   SOPItem,
   AuditLogItem,
+  StockItem,
 } from "@/types";
 
 export const MOCK_USERS: User[] = [
@@ -622,3 +623,62 @@ export const MOCK_AUDIT_LOGS: AuditLogItem[] = [
     createdAt: "2026-10-04 15:10:00",
   },
 ];
+
+export const MOCK_STOCK_ITEMS: StockItem[] = [
+  {
+    id: "stk-1",
+    sku: "TMB-LED-500-NVY",
+    name: "Smart Tumbler Stainless LED 500ml (Navy)",
+    category: "TUMBLER",
+    currentStock: 1450,
+    minStock: 500,
+    unit: "pcs",
+    warehouseLocation: "Rak A-01 (Gudang Pusat)",
+    lastUpdated: "Baru saja",
+  },
+  {
+    id: "stk-2",
+    sku: "TSH-CMB24-BLK",
+    name: "Kaos Polos Cotton Combed 24s (Hitam)",
+    category: "T_SHIRT",
+    currentStock: 320,
+    minStock: 400,
+    unit: "pcs",
+    warehouseLocation: "Rak B-04 (Gudang Tekstil)",
+    lastUpdated: "5 menit lalu",
+  },
+  {
+    id: "stk-3",
+    sku: "ATK-NB-A5-PU",
+    name: "Notebook Agenda Kulit PU A5 + Pen Metal",
+    category: "ATK",
+    currentStock: 85,
+    minStock: 250,
+    unit: "set",
+    warehouseLocation: "Rak C-02 (Gudang ATK)",
+    lastUpdated: "12 menit lalu",
+  },
+  {
+    id: "stk-4",
+    sku: "BOX-MAG-2822",
+    name: "Hardbox Magnetik 28x22x9cm + EVA Foam",
+    category: "GIFTBOX",
+    currentStock: 900,
+    minStock: 300,
+    unit: "box",
+    warehouseLocation: "Rak D-01 (Gudang Packaging)",
+    lastUpdated: "1 jam lalu",
+  },
+  {
+    id: "stk-5",
+    sku: "TMB-SAK-500-RED",
+    name: "Tumbler Sakura Vacuum 500ml (Merah)",
+    category: "TUMBLER",
+    currentStock: 180,
+    minStock: 300,
+    unit: "pcs",
+    warehouseLocation: "Rak A-03 (Gudang Pusat)",
+    lastUpdated: "2 jam lalu",
+  },
+];
+
