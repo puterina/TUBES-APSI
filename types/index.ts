@@ -234,3 +234,18 @@ export interface StockItem {
   lastUpdated: string;
 }
 
+export interface StockMutationLog {
+  id: string;
+  stockItemId: string;
+  itemName: string;
+  sku: string;
+  mutationType: "MASUK" | "KELUAR";
+  quantity: number;
+  previousStock: number;
+  newStock: number;
+  reference: string;
+  recordedBy: string;
+  createdAt: string;
+}
+
+

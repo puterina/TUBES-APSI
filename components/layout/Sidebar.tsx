@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Package,
+  Boxes,
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   LayoutDashboard: <LayoutDashboard size={20} />,
   KanbanSquare: <KanbanSquare size={20} />,
   PackageCheck: <PackageCheck size={20} />,
+  Boxes: <Boxes size={20} />,
   Building2: <Building2 size={20} />,
   FileSpreadsheet: <FileSpreadsheet size={20} />,
   BadgeDollarSign: <BadgeDollarSign size={20} />,

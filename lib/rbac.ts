@@ -187,6 +187,13 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     allowedRoles: ['SALES', 'PROCUREMENT', 'ADMIN', 'FINANCE', 'MANAGER'],
   },
   {
+    title: 'Real Time Stock',
+    href: '/stock',
+    iconName: 'Boxes',
+    allowedRoles: ['PROCUREMENT', 'SALES', 'MANAGER', 'ADMIN'],
+    badge: 'Live',
+  },
+  {
     title: 'Vendor Directory',
     href: '/vendors',
     iconName: 'Building2',
